@@ -1,0 +1,55 @@
+# charts/guess-game/values.yaml
+namespace: guess-game
+
+# Non-root security context for pods/containers
+securityContext:
+  runAsNonRoot: true
+  runAsUser: 1000
+  fsGroup: 1000
+
+postgres:
+  image: postgres
+  tag: "16-alpine"
+  pullPolicy: IfNotPresent
+  port: 5432
+  storage: 1Gi
+  db: guess_game
+  user: postgres
+  password: change-me-local
+
+backend:
+  image: guess-game-backend
+  tag: "1.0.0"
+  pullPolicy: Never # Use local image imported into k3d
+  replicas: 2
+  port: 5000
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      cpu: 500m
+      memory: 256Mi
+  hpa:
+    enabled: true
+    minReplicas: 2
+    maxReplicas: 5
+    targetCPUUtilizationPercentage: 70
+
+frontend:
+  image: guess-game-frontend
+  tag: "1.0.0"
+  pullPolicy: Never # Use local image imported into k3d
+  replicas: 1
+  port: 8080 # Use unprivileged port (>1024) for non-root NGINX
+  resources:
+    requests:
+      cpu: 50m
+      memory: 64Mi
+    limits:
+      cpu: 200m
+      memory: 128Mi
+
+ingress:
+  enabled: true
+  host: localhost

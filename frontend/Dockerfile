@@ -17,15 +17,15 @@ ENV REACT_APP_BACKEND_URL=${REACT_APP_BACKEND_URL}
 
 RUN npm run build
 
-# Stage 2: Serve static build and act as reverse proxy via NGINX
-FROM nginx:${NGINX_VERSION}
+# Stage 2: Serve static build as non-root user via nginx-unprivileged
+FROM nginxinc/nginx-unprivileged:${NGINX_VERSION}
 
-# Copy custom reverse proxy & load balancer configuration
+# Copy custom reverse proxy configuration
 COPY default.conf /etc/nginx/conf.d/default.conf
 
 # Copy Create React App production build
 COPY --from=builder /app/build /usr/share/nginx/html
 
-EXPOSE 80
+EXPOSE 8080
 
 CMD ["nginx", "-g", "daemon off;"]
