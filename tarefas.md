@@ -31,3 +31,13 @@ helm upgrade --install guess-game ./charts/guess-game
 kubectl get all,ingress -n guess-game
 
 
+# After fix the BUG settings
+
+    # Apply updated ConfigMap and Secret via Helm
+    helm upgrade guess-game ./charts/guess-game
+
+    # Restart backend pods to load the new environment variables
+    kubectl rollout restart deployment/backend -n guess-game
+
+    # Watch until backend pods are Running and Ready (1/1)
+    kubectl get pods -n guess-game -w
