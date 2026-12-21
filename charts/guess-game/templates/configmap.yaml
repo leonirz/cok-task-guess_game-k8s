@@ -4,7 +4,16 @@ metadata:
   name: guess-game-config
   namespace: {{ .Values.namespace }}
 data:
+  # PostgreSQL official container variables
   POSTGRES_HOST: "db"
   POSTGRES_PORT: "{{ .Values.postgres.port }}"
   POSTGRES_DB: {{ .Values.postgres.db | quote }}
   POSTGRES_USER: {{ .Values.postgres.user | quote }}
+
+  # Flask application expectations (matches guess/__init__.py)
+  FLASK_APP: "run.py"
+  FLASK_DB_TYPE: "postgres"
+  FLASK_DB_HOST: "db"
+  FLASK_DB_PORT: "{{ .Values.postgres.port }}"
+  FLASK_DB_NAME: {{ .Values.postgres.db | quote }}
+  FLASK_DB_USER: {{ .Values.postgres.user | quote }}
